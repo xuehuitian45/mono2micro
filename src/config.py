@@ -16,4 +16,4 @@ class Config:
     dcr_matrix_path = os.path.join(result_folder, "dcr_matrix.npy")
     id_to_class_map_path = os.path.join(result_folder, "id_to_class_map.json")
 
-    load_existing_numpy = True
+    load_existing_numpy = False

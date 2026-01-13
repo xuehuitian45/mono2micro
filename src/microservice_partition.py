@@ -1,5 +1,6 @@
 import numpy as np
 from typing import List, Dict, Tuple
+from sklearn.cluster import AgglomerativeClustering
 
 class Mono2MicroClustering:
     def __init__(self, similarity_matrix: np.ndarray):
@@ -61,3 +62,24 @@ class Mono2MicroClustering:
                 cluster_mapping[cls_idx] = cluster_id
 
         return self.clusters.copy(), cluster_mapping
+
+
+class KMeansPartition:
+    def __init__(self, similarity_matrix: np.array):
+        self.sim_matrix = (similarity_matrix - np.min(similarity_matrix)) / (np.max(similarity_matrix) - np.min(similarity_matrix))
+        self.sim_matrix = ( self.sim_matrix +  self.sim_matrix.T) / 2
+        self.sim_matrix = 1 - self.sim_matrix
+        np.fill_diagonal(self.sim_matrix, 0)
+
+    def cluster(self, target_num_clusters: int) -> Tuple[Dict[int, List[int]], List[int]]:
+        cluster = AgglomerativeClustering(
+            n_clusters=target_num_clusters,
+            metric='precomputed',
+            linkage='average'
+        )
+        labels = cluster.fit_predict(self.sim_matrix)
+        clusters = {}
+        for i in range(target_num_clusters):
+            clusters[i] = np.where(labels == i)[0].tolist()
+
+        return clusters, labels.tolist()
